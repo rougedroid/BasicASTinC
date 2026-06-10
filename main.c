@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <inttypes.h>
 #include <stdio.h>
 
 typedef enum {
@@ -7,10 +8,10 @@ typedef enum {
 }Node_Types;
 
 typedef enum {
-  OP_ADD = 10,
-  OP_SUB = 11,
-  OP_MUL = 12,
-  OP_DIV = 13,
+  OPR_ADD = 10,
+  OPR_SUB = 11,
+  OPR_MUL = 12,
+  OPR_DIV = 13,
 }Operations;
 
 
@@ -53,16 +54,16 @@ int evaluate(ASTNode_t * rootNode){
   }
 
   switch (op) {
-    case (OP_ADD):
+    case (OPR_ADD):
       return left_val+right_val;
     
-    case (OP_SUB):
+    case (OPR_SUB):
       return left_val-right_val;
     
-    case (OP_MUL):
+    case (OPR_MUL):
       return left_val*right_val;
     
-    case (OP_DIV):
+    case (OPR_DIV):
         return left_val/right_val;
     
     default:
@@ -73,7 +74,58 @@ int evaluate(ASTNode_t * rootNode){
 
 }
 
+typedef struct ByteStream{
+  int length;
+  int capacity;
+  uint16_t * binstream;
+}ByteStream_t;
 
+
+// Since we have to store constants separately, we will store them in registers going back from 0xFFF0. and there is a limit to how many constants can be used in a program cuz total is 65k bytes for both data and operations. 
+// When user says 2+3 we need to do:
+// WRITE_CONST_INT 0xFFEF 0x0002
+// WRITE_CONST_INT 0xFFEE 0x0003
+// OP_ADD 0xFFEF 0XFFEE 
+// and then next op returns value from reg 0xFFF1. 
+
+// The below values are obtained from documentation of the VM being used. In the documentation, the last programmable register is 0xFFF0.
+int used_reg_rev=0;
+uint16_t last_reg = 0xFFF0 -2;
+
+
+
+uint16_t translate(ASTNode_t * rootNode){ //, ByteStream_t * outputstream){
+
+  uint16_t left_reg;
+  uint16_t right_reg;
+  uint16_t output_reg;
+  int op;
+  
+  output_reg = last_reg - used_reg_rev;
+
+
+  if (rootNode->NodeType == NODE_VALUE){
+    //return (rootNode->data).value;
+    printf("WRITE_CONST_INT [%d] [%d] \n", output_reg, (rootNode->data).value);
+    used_reg_rev+=2;
+    return output_reg;
+    
+    
+  }else if(rootNode->NodeType == NODE_OPERATOR){
+    left_reg = translate(rootNode->left);
+    right_reg = translate(rootNode->right);
+    op = (rootNode->data).op;
+  }
+
+  switch (op) {
+    case OPR_ADD:
+      printf("OP_ADD [%d] [%d] \n", left_reg, right_reg);
+      return 0xFFF1;
+    
+      
+  }
+
+}
 
 
 
@@ -87,7 +139,7 @@ int main(){
   node->NodeType = NODE_OPERATOR;
   node->left = left;
   node->right = right;
-  (node->data).op = OP_ADD;
+  (node->data).op = OPR_ADD;
 
   left->NodeType = NODE_VALUE;
   left->left = NULL;
@@ -101,4 +153,5 @@ int main(){
   
 
   printf("%d \n", evaluate(node));
+  translate(node);
 }
