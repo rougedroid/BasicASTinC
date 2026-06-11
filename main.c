@@ -102,13 +102,13 @@ uint16_t translate(ASTNode_t * rootNode){ //, ByteStream_t * outputstream){
   int op;
   
   output_reg = last_reg - used_reg_rev;
+  used_reg_rev+=2;
 
-
+  printf("Value type. output reg, used reg: [%d] [%d] [%d] \n", (rootNode->NodeType),output_reg, used_reg_rev);
   if (rootNode->NodeType == NODE_VALUE){
     //return (rootNode->data).value;
     printf("WRITE_CONST_INT [%d] [%d] \n", output_reg, (rootNode->data).value);
-    used_reg_rev+=2;
-    return output_reg;
+    
     
     
   }else if(rootNode->NodeType == NODE_OPERATOR){
@@ -119,11 +119,22 @@ uint16_t translate(ASTNode_t * rootNode){ //, ByteStream_t * outputstream){
 
   switch (op) {
     case OPR_ADD:
+      uint16_t result_reg = output_reg;
       printf("OP_ADD [%d] [%d] \n", left_reg, right_reg);
-      return 0xFFF1;
-    
-      
+      printf("OP_LOAD_REG [0xFFF1] [%d] \n", output_reg);
+    case OPR_SUB:
+      printf("OP_SUB [%d] [%d] \n", left_reg, right_reg);
+      printf("OP_LOAD_REG [0xFFF3] [%d] \n", output_reg);
+    case OPR_MUL:
+      printf("OP_MUL [%d] [%d] \n", left_reg, right_reg);
+      printf("OP_LOAD_REG [0xFFF7] [%d] \n", output_reg);
+    case OPR_DIV:
+      printf("OP_DIV [%d] [%d] \n", left_reg, right_reg);
+      printf("OP_LOAD_REG [0xFFF9] [%d] \n", left_reg, right_reg);
+    default:
+     printf("OP_NONE \n"); 
   }
+  return output_reg;
 
 }
 
