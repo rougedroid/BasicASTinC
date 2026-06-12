@@ -120,15 +120,19 @@ uint16_t translate(ASTNode_t * rootNode){ //, ByteStream_t * outputstream){
         uint16_t result_reg = output_reg;
         printf("OP_ADD [%d] [%d] \n", left_reg, right_reg);
         printf("OP_LOAD_REG [0xFFF1] [%d] \n", output_reg);
+        break;
       case OPR_SUB:
         printf("OP_SUB [%d] [%d] \n", left_reg, right_reg);
         printf("OP_LOAD_REG [0xFFF3] [%d] \n", output_reg);
+        break;
       case OPR_MUL:
         printf("OP_MUL [%d] [%d] \n", left_reg, right_reg);
         printf("OP_LOAD_REG [0xFFF7] [%d] \n", output_reg);
+        break;
       case OPR_DIV:
         printf("OP_DIV [%d] [%d] \n", left_reg, right_reg);
         printf("OP_LOAD_REG [0xFFF9] [%d] \n", left_reg, right_reg);
+        break;
       default:
        printf("OP_NONE \n"); 
     }
