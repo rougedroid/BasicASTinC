@@ -115,25 +115,25 @@ uint16_t translate(ASTNode_t * rootNode){ //, ByteStream_t * outputstream){
     left_reg = translate(rootNode->left);
     right_reg = translate(rootNode->right);
     op = (rootNode->data).op;
+    switch (op) {
+      case OPR_ADD:
+        uint16_t result_reg = output_reg;
+        printf("OP_ADD [%d] [%d] \n", left_reg, right_reg);
+        printf("OP_LOAD_REG [0xFFF1] [%d] \n", output_reg);
+      case OPR_SUB:
+        printf("OP_SUB [%d] [%d] \n", left_reg, right_reg);
+        printf("OP_LOAD_REG [0xFFF3] [%d] \n", output_reg);
+      case OPR_MUL:
+        printf("OP_MUL [%d] [%d] \n", left_reg, right_reg);
+        printf("OP_LOAD_REG [0xFFF7] [%d] \n", output_reg);
+      case OPR_DIV:
+        printf("OP_DIV [%d] [%d] \n", left_reg, right_reg);
+        printf("OP_LOAD_REG [0xFFF9] [%d] \n", left_reg, right_reg);
+      default:
+       printf("OP_NONE \n"); 
+    }
   }
 
-  switch (op) {
-    case OPR_ADD:
-      uint16_t result_reg = output_reg;
-      printf("OP_ADD [%d] [%d] \n", left_reg, right_reg);
-      printf("OP_LOAD_REG [0xFFF1] [%d] \n", output_reg);
-    case OPR_SUB:
-      printf("OP_SUB [%d] [%d] \n", left_reg, right_reg);
-      printf("OP_LOAD_REG [0xFFF3] [%d] \n", output_reg);
-    case OPR_MUL:
-      printf("OP_MUL [%d] [%d] \n", left_reg, right_reg);
-      printf("OP_LOAD_REG [0xFFF7] [%d] \n", output_reg);
-    case OPR_DIV:
-      printf("OP_DIV [%d] [%d] \n", left_reg, right_reg);
-      printf("OP_LOAD_REG [0xFFF9] [%d] \n", left_reg, right_reg);
-    default:
-     printf("OP_NONE \n"); 
-  }
   return output_reg;
 
 }
@@ -146,7 +146,9 @@ int main(){
   ASTNode_t * left = malloc(sizeof(ASTNode_t));
   ASTNode_t * right = malloc(sizeof(ASTNode_t));
   ASTNode_t * node = malloc(sizeof(ASTNode_t));
-  
+  ASTNode_t * node_2_r = malloc(sizeof(ASTNode_t));
+  ASTNode_t * node_2_l = malloc(sizeof(ASTNode_t));
+
   node->NodeType = NODE_OPERATOR;
   node->left = left;
   node->right = right;
@@ -157,11 +159,21 @@ int main(){
   left->right = NULL;
   (left->data).value = 2;
 
-  right->NodeType = NODE_VALUE;
-  right->left = NULL;
-  right->right = NULL;
-  (right->data).value = 3;
+  right->NodeType = NODE_OPERATOR;
+  right->left = node_2_l;
+  right->right = node_2_r;
+  (right->data).value = OPR_ADD;
+
   
+  node_2_r->NodeType = NODE_VALUE;
+  node_2_r->left = NULL;
+  node_2_r->right = NULL;
+  (node_2_r->data).value = 2;
+  
+  node_2_l->NodeType = NODE_VALUE;
+  node_2_l->left = NULL;
+  node_2_l->right = NULL;
+  (node_2_l->data).value = 2;
 
   printf("%d \n", evaluate(node));
   translate(node);
